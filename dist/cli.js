@@ -2,6 +2,7 @@
 // src/cli.ts
 // Unified CLI for Agent Tools Pack (`agent-tools` and shorthand `at-*` commands).
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setGlobalProxy } from './utils/http.js';
@@ -63,16 +64,23 @@ function parseCliArgs(argv) {
     }
     return { positional, flags };
 }
+function packageVersion() {
+    const manifest = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    return JSON.parse(manifest).version;
+}
 function printHelp() {
+    const title = `TUXSCOUT v${packageVersion()} (Linux • Windows • macOS)`;
+    const centeredTitle = title.padStart(Math.floor((76 + title.length) / 2)).padEnd(76);
     console.log(`
 ╔════════════════════════════════════════════════════════════════════════════╗
-║                 TUXSCOUT v1.2.0 (Linux • Windows • macOS)                  ║
+║${centeredTitle}║
 ║   Web Search • IMDb • PDF Search/Extract • Social Intel • Live News        ║
 ║     Markdown Fetch • Low-RAM Puppeteer JS • YouTube • Proxy Rotation       ║
 ╚════════════════════════════════════════════════════════════════════════════╝
 
 USAGE:
   tuxscout <command> [arguments] [flags]
+  tuxscout --version
 
 COMMANDS & SHORTHAND BINARIES:
   search   (tx-search)    Multi-engine Web Search + Advanced Filters (PDF, IMDb, Academic, Code, Site)
@@ -840,7 +848,7 @@ export async function runCommand(command, rawArgs) {
             if (flags.json) {
                 console.log(JSON.stringify({
                     name: 'tuxscout',
-                    version: '1.2.1',
+                    version: packageVersion(),
                     description: 'Cross-platform AI agent reconnaissance, web search, PDF/IMDb intelligence, social scraping, live news, and low-RAM media suite.',
                     skillMarkdown: skillContent,
                 }, null, 2));
@@ -956,6 +964,10 @@ const isDirectMain = argv1.endsWith('/cli.js') ||
     /\/(tuxscout|agent-tools)(\.(js|cmd|ps1|exe))?$/i.test(argv1);
 if (isDirectMain) {
     const [cmd, ...rest] = process.argv.slice(2);
+    if (cmd === '--version') {
+        console.log(packageVersion());
+        process.exit(0);
+    }
     if (!cmd || cmd === '--help' || cmd === '-h' || cmd === 'help') {
         printHelp();
         process.exit(0);

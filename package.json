@@ -52,7 +52,8 @@
     "cli": "node dist/cli.js",
     "setup": "node dist/cli.js setup",
     "doctor": "node dist/cli.js doctor",
-    "test": "node dist/test-all.js"
+    "test": "node dist/test-all.js",
+    "test:cli": "node --test tests/cli-version.test.mjs"
   },
   "repository": {
     "type": "git",
